@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pharmacology practice quizzes</title>
+<meta name="claude:search" content="An interactive pharmacology question bank for pharmacy students, covering heart failure. Students build a quiz by lecture, drug-class topic, question focus and number of questions, answer NAPLEX-style multiple-choice and select-all-that-apply items, skip and return, and see a rationale after each answer. Styled like a pharmacy label in blue, pink and black; a practice exam or MCQ quiz builder.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+ --bg:light-dark(#ffffff,#050d1c);--ink:light-dark(#101010,#eaf0fa);--mute:light-dark(#4a4e57,#a9b8d0);
+ --em:light-dark(#1b2f5e,#2d4c8f);--emInk:#ffffff;--emText:light-dark(#1b2f5e,#9db8ec);
+ --pink:light-dark(#ffd6e0,#4b1d2a);--pinkInk:light-dark(#8a1238,#ffb3c6);
+ --soft:light-dark(#eef4ff,#0b1a33);--line:light-dark(#101010,#c9d8f0);--card:light-dark(#ffffff,#0a1528)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Schibsted Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+.band{padding-block:clamp(20px,3vw,40px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1040px;margin:0 auto}
+header{background:var(--em);color:var(--emInk);border-bottom:3px solid var(--emInk)}
+header .wrap{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between}
+h1{font-size:clamp(30px,5vw,46px);line-height:1.05;margin:0;font-weight:800;letter-spacing:-.01em}
+header p{margin:6px 0 0;font-size:17px;max-width:60ch}
+.rx{font-weight:800;font-size:clamp(40px,7vw,64px);line-height:1;border:3px solid var(--emInk);padding:4px 14px 8px;background:#ffd6e0;color:#101010}
+h2{font-size:20px;margin:0 0 10px;font-weight:800}
+h3{font-size:17px;margin:0 0 8px}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border-radius:0}
+button:focus-visible,input:focus-visible,.opt:focus-visible{outline:3px solid var(--emText);outline-offset:2px}
+.btn{border:2px solid var(--line);background:var(--card);padding:8px 18px;font-weight:700}
+.btn.pri{background:var(--em);color:var(--emInk);border-color:var(--emInk)}
+.btn.pri:hover{filter:brightness(1.07)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.ghost{border-color:transparent;background:none;text-decoration:underline;padding-inline:6px}
+.grid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:0;border:3px solid var(--line)}
+.grid>section{padding:20px}
+.grid>section+section{border-left:3px solid var(--line)}
+@media(max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}.grid>section+section{border-left:0;border-top:3px solid var(--line)}}
+.blk{padding-bottom:18px;margin-bottom:18px;border-bottom:1px solid color-mix(in srgb,var(--line) 30%,transparent)}
+.blk:last-child{border-bottom:0;margin-bottom:0;padding-bottom:0}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.hd{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+.hd .row{gap:2px}
+.chip{border:2px solid var(--line);background:var(--card);padding:6px 12px;font-size:15px;font-weight:500;text-align:left}
+.chip[aria-pressed=true]{background:var(--em);color:var(--emInk);border-color:var(--emInk);font-weight:700}
+.chip small{font-size:13px;opacity:.75;margin-left:4px}
+.mod{display:block;width:100%;text-align:left;padding:12px 14px}
+.mod b{display:block;font-size:17px}
+.mod span{font-size:14px}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:2px solid var(--line)}
+.seg button{border:0;background:var(--card);padding:8px;font-weight:600;font-size:15px;line-height:1.25}
+.seg button+button{border-left:2px solid var(--line)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.seg small{display:block;font-weight:400;font-size:13px;opacity:.8}
+input[type=range]{width:100%;accent-color:var(--em);height:44px}
+.num{font-size:44px;font-weight:800;line-height:1}
+.label{background:var(--soft)}
+.label dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;font-size:15px}
+.label dt{font-weight:700}.label dd{margin:0}
+.note{font-size:14px;color:var(--mute)}
+.start{width:100%;margin-top:16px;font-size:18px;min-height:54px}
+.warn{background:var(--pink);color:var(--pinkInk);padding:8px 12px;font-size:15px;font-weight:600;margin-top:12px}
+/* quiz */
+.qtop{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;align-items:center;margin-bottom:12px}
+.qtop .count{font-weight:800;font-size:20px}
+.pal{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:16px}
+.pal button{min-width:36px;min-height:36px;border:2px solid var(--line);background:var(--card);font-size:14px;font-weight:700;padding:0 4px}
+.pal .right{background:var(--em);color:var(--emInk)}
+.pal .wrong{background:var(--pink);color:var(--ink)}
+.pal .skip{background:repeating-linear-gradient(45deg,var(--card) 0 4px,color-mix(in srgb,var(--line) 22%,var(--card)) 4px 8px)}
+.pal .cur{outline:3px solid var(--emText);outline-offset:1px}
+.qcard{border:3px solid var(--line);background:var(--card)}
+.qcard .tags{display:flex;flex-wrap:wrap;gap:0;border-bottom:3px solid var(--line)}
+.tags span{padding:6px 12px;font-size:14px;font-weight:600;border-right:2px solid var(--line)}
+.tags .lv{background:var(--ink);color:var(--bg)}
+.tags .tp{background:var(--soft)}
+.qbody{padding:20px}
+.stem{font-size:18px;line-height:1.5;margin:0 0 6px;max-width:70ch}
+.sata{display:inline-block;background:var(--pink);color:var(--pinkInk);font-weight:700;font-size:14px;padding:2px 8px;margin-bottom:6px}
+.opts{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:8px}
+.opt{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;border:2px solid var(--line);background:var(--card);padding:10px 12px;font-size:16px;line-height:1.45}
+.opt .k{flex:none;width:28px;height:28px;display:grid;place-items:center;border:2px solid var(--line);font-weight:800;font-size:14px}
+.sat .opt .k{border-radius:0}
+.one .opt .k{border-radius:50%}
+.opt[aria-checked=true]{background:var(--soft);border-width:3px}
+.opt[aria-checked=true] .k{background:var(--ink);color:var(--bg)}
+.opt .tx{flex:1}
+.opt .mk{display:block;font-size:13px;font-weight:800;margin-top:2px}
+.opt.ok{background:var(--em);color:var(--emInk);border-color:var(--emInk)}
+.opt.ok .k{background:var(--emInk);color:var(--em);border-color:var(--emInk)}
+.opt.bad{background:var(--pink);color:var(--ink);border-color:var(--pinkInk)}
+.opt.bad .k{background:var(--ink);color:var(--bg)}
+.opt.miss{border-style:dashed;border-color:var(--emText)}
+.opt:disabled{cursor:default;opacity:1}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px;align-items:center}
+.acts .sp{flex:1}
+.kbd{font-size:13px;color:var(--mute)}
+.fb{border-top:3px solid var(--line);padding:18px 20px}
+.fb.good{background:color-mix(in srgb,var(--em) 16%,var(--card))}
+.fb.poor{background:color-mix(in srgb,var(--pink) 55%,var(--card))}
+.fb h3{font-size:20px;margin:0 0 6px}
+.fb p{margin:0;max-width:72ch}
+.banner{border:3px solid var(--line);background:var(--pink);color:var(--ink);padding:12px 16px;margin-bottom:14px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;font-weight:600}
+/* results */
+.score{display:grid;grid-template-columns:auto minmax(0,1fr);gap:20px;align-items:center;border:3px solid var(--line);padding:20px;background:var(--soft)}
+.big{font-size:clamp(56px,11vw,96px);font-weight:800;line-height:.9}
+.tri{display:flex;flex-wrap:wrap;gap:8px 20px;font-size:17px;margin-top:8px}
+.tri b{font-size:22px}
+.bars{display:grid;gap:8px}
+.bar{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr) 4.5em;gap:10px;align-items:center;font-size:15px}
+.bar .tr{height:18px;border:2px solid var(--line);background:var(--card);position:relative}
+.bar .fl{position:absolute;inset:0 auto 0 0;background:var(--em)}
+.bar .v{text-align:right;font-weight:700}
+@media(max-width:560px){.bar{grid-template-columns:minmax(0,1fr) 4em}.bar .tr{grid-column:1/-1;grid-row:2}}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:24px;margin-top:24px}
+.rev{display:grid;gap:14px;margin-top:12px}
+.rev .qcard .qbody{padding:16px}
+.rev .stem{font-size:17px}
+.tabs{display:flex;flex-wrap:wrap;gap:0;border:2px solid var(--line);width:fit-content;max-width:100%}
+.tabs button{border:0;background:var(--card);padding:6px 14px;font-weight:600}
+.tabs button+button{border-left:2px solid var(--line)}
+.tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+footer{font-size:14px;color:var(--mute)}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:no-preference){.opt,.chip,.btn{transition:background-color .12s}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+ <div><h1>Pharmacology practice quizzes</h1>
+ <p>Build a quiz from your lectures. Answer, skip and come back, and read the rationale after every question.</p></div>
+ <div class="rx" aria-hidden="true">Rx</div>
+</div></header>
+
+<main class="band"><div class="wrap">
+ <div id="vBuild"></div>
+ <div id="vQuiz" hidden></div>
+ <div id="vDone" hidden></div>
+</div></main>
+<footer class="band"><div class="wrap">Questions are written from the course lecture slides. Brand names and facts follow the lecture; check current labeling for practice decisions.</div></footer>
+
+<!-- Lecture modules: add one line per lecture -->
+<script>
+/*
+  Lecture module: Pharmacological Management of Heart Failure (Dr. Coucha)
+  Same shape as hypertension.js; see the field notes at the top of that file.
+*/
+(window.QUIZ_MODULES = window.QUIZ_MODULES || []).push({
+  id: "hf",
+  title: "Heart failure",
+  subtitle: "Inotropes, vasodilators, ARNI, diuretics, SGLT2 inhibitors, beta blockers, ivabradine",
+  topics: [
+    { id: "dig", label: "Digoxin" },
+    { id: "ino", label: "Milrinone, dobutamine & dopamine" },
+    { id: "arni", label: "ARNI & RAAS modulators" },
+    { id: "vaso", label: "BiDil, vericiguat & vasodilators" },
+    { id: "sglt", label: "SGLT2 inhibitors" },
+    { id: "adh", label: "Vasopressin antagonist" },
+    { id: "diur", label: "Loop diuretics & MRAs" },
+    { id: "bb", label: "Beta blockers in HF" },
+    { id: "iva", label: "Ivabradine" },
+    { id: "goal", label: "Therapeutic targets & drug selection" }
+  ],
+  questions: [
+    // ---------- Digoxin ----------
+    { id: "dg2", t: "dig", f: "moa", l: "r",
+      q: "Digoxin increases myocardial contractility by inhibiting:",
+      o: ["Na+/K+-ATPase", "Phosphodiesterase 3", "The If current", "L-type Ca2+ channels", "Neprilysin"],
+      a: 0,
+      r: "Blocking Na+/K+-ATPase raises intracellular Na+, so less Ca2+ leaves through the Na+/Ca2+ exchanger. The higher intracellular Ca2+ binds troponin C and increases contractility. PDE3 is the target of milrinone, and the If current is the target of ivabradine." },
+    { id: "dg3", t: "dig", f: "key", l: "r",
+      q: "What is the therapeutic range of digoxin in heart failure?",
+      o: ["0.5–0.9 ng/mL", "1.5–2.5 ng/mL", "5–10 ng/mL", "10–20 ng/mL"],
+      a: 0,
+      r: "The target in HF is 0.5–0.9 ng/mL. Digoxin has a narrow therapeutic index, so small changes in clearance can cause toxicity." },
+    { id: "dg5", t: "dig", f: "ddi", l: "a",
+      q: "A patient on digoxin brings in a new prescription for clarithromycin for sinusitis. What should the pharmacist do?",
+      o: ["Call the prescriber: digoxin levels may increase", "Call the prescriber: digoxin levels may decrease", "Dispense both as written", "Double the digoxin dose"],
+      a: 0,
+      r: "Digoxin is eliminated through P-glycoprotein. Clarithromycin inhibits P-gp, so digoxin levels rise and can become toxic given the narrow therapeutic index." },
+    { id: "dg6", t: "dig", f: "ddi", l: "a",
+      q: "A patient stable on digoxin 0.25 mg daily is started on amiodarone. What is the most appropriate change to the digoxin dose?",
+      o: ["Reduce by 50%", "Increase by 50%", "No change", "Double the dose"],
+      a: 0,
+      r: "Amiodarone is a P-gp inhibitor and raises digoxin levels. The digoxin dose should be reduced by 50% (here to 0.125 mg daily), with monitoring for toxicity." },
+    { id: "dg7", t: "dig", f: "ddi", l: "a",
+      q: "A patient takes digoxin and metoprolol succinate. Which additive effect needs monitoring?",
+      o: ["Bradycardia", "Tachycardia", "Hyperglycemia", "Ototoxicity", "Angioedema"],
+      a: 0,
+      r: "Digoxin slows SA node firing and AV conduction through its parasympathetic effects. Beta blockers and non-DHP calcium channel blockers do the same, so the combination can cause bradycardia and heart block." },
+    { id: "dg8", t: "dig", f: "adr", l: "a", sata: true,
+      q: "A patient on digoxin has a full electrolyte panel drawn. Which results increase the risk of digoxin toxicity? Select all that apply.",
+      o: ["K+ 2.9 mEq/L", "Low serum magnesium", "High serum calcium", "K+ 4.5 mEq/L"],
+      a: [0, 1, 2],
+      r: "Hypokalemia (<3.5 mEq/L), hypomagnesemia and hypercalcemia all increase the risk of digoxin toxicity. A potassium of 4.5 mEq/L is normal." },
+    { id: "dg10", t: "dig", f: "key", l: "a",
+      q: "A patient arrives with a life-threatening arrhythmia from a digoxin overdose. Which treatment is indicated?",
+      o: ["Digoxin immune Fab (DigiFab)", "Methylene blue", "Milrinone", "Sodium thiosulfate", "Tolvaptan"],
+      a: 0,
+      r: "DigiFab binds digoxin molecules and lowers free digoxin levels. The Fab-digoxin complexes are then cleared by the kidney." },
+    { id: "dg11", t: "dig", f: "moa", l: "a",
+      q: "A patient with heart failure and atrial fibrillation starts digoxin, and his ventricular rate falls from 120 to 82 bpm. Which action explains the slower rate?",
+      o: ["Increased parasympathetic activity at the AV node", "Beta-1 receptor blockade", "Inhibition of the If current", "PDE3 inhibition"],
+      a: 0,
+      r: "Digoxin has parasympathetic effects that reduce SA node firing (negative chronotropy) and slow AV conduction (negative dromotropy), while Na+/K+-ATPase inhibition increases contractility." },
+    { id: "dg12", t: "dig", f: "key", l: "a",
+      q: "A patient with HFrEF starts digoxin. What change would you expect on the Frank-Starling curve (stroke volume versus LVEDP) as a direct result of digoxin's pharmacological action?",
+      o: ["Upward shift of the ventricular function curve", "Downward shift of the ventricular function curve", "Leftward movement along the same curve", "Rightward movement along the same curve"],
+      a: 0,
+      r: "A positive inotrope shifts the Frank-Starling curve upward: stroke volume rises. A diuretic alone lowers preload, so the point moves left along the same curve." },
+
+    // ---------- Milrinone, dobutamine, dopamine ----------
+    { id: "in1", t: "ino", f: "moa", l: "r",
+      q: "What is the mechanism of action of milrinone?",
+      o: ["PDE3 inhibition", "Na+/K+-ATPase inhibition", "Beta-1 agonism", "V2 receptor antagonism", "sGC stimulation"],
+      a: 0,
+      r: "Milrinone inhibits PDE3 and prevents the breakdown of cAMP. In the heart, cAMP activates PKA and increases Ca2+ influx and contractility; in vascular smooth muscle, cAMP inhibits myosin light chain kinase and causes relaxation." },
+    { id: "in3", t: "ino", f: "moa", l: "r",
+      q: "Which two drugs are often called \"inodilators\"?",
+      o: ["Dobutamine and milrinone", "Digoxin and dopamine", "Digoxin and ivabradine", "Carvedilol and bisoprolol"],
+      a: 0,
+      r: "Dobutamine and milrinone are both positive inotropes and vasodilators. Digoxin increases contractility without being classed as a vasodilator." },
+    { id: "in5", t: "ino", f: "key", l: "a",
+      q: "A patient with acute HF on a milrinone infusion has a creatinine clearance of 28 mL/min. What is the best recommendation?",
+      o: ["Reduce the milrinone dose", "Increase the milrinone dose", "Make no change", "Add digoxin at full dose"],
+      a: 0,
+      r: "About 80% of milrinone is eliminated unchanged by the kidney, so the dose must be reduced in renal dysfunction to avoid accumulation. Digoxin is also renally cleared and would need a lower dose too." },
+    { id: "in8", t: "ino", f: "moa", l: "a",
+      q: "A patient taking carvedilol is admitted with acute decompensated HF. Which inotrope raises cAMP without needing to activate beta receptors?",
+      o: ["Milrinone", "Dobutamine", "Dopamine", "Digoxin"],
+      a: 0,
+      r: "Milrinone blocks cAMP breakdown by PDE3, downstream of the beta receptor, so its effect does not depend on receptor activation. Dobutamine needs beta receptors to generate cAMP. Digoxin acts on Na+/K+-ATPase, not through cAMP." },
+
+    // ---------- ARNI & RAAS ----------
+    { id: "ar1", t: "arni", f: "bg", l: "r",
+      q: "What are the components of Entresto?",
+      o: ["Sacubitril and valsartan", "Sacubitril and lisinopril", "Isosorbide dinitrate and hydralazine", "Valsartan and spironolactone"],
+      a: 0,
+      r: "Entresto = sacubitril (neprilysin inhibitor) + valsartan (ARB). Isosorbide dinitrate + hydralazine is BiDil." },
+    { id: "ar2", t: "arni", f: "moa", l: "r",
+      q: "Sacubitril inhibits which enzyme?",
+      o: ["Neprilysin", "Angiotensin-converting enzyme", "Renin", "Phosphodiesterase 3", "Na+/K+-ATPase"],
+      a: 0,
+      r: "Neprilysin inactivates ANP, BNP and bradykinin. Inhibiting it raises natriuretic peptides, which promote natriuresis and vasodilation and reduce cardiac hypertrophy and fibrosis." },
+    { id: "ar3", t: "arni", f: "ddi", l: "a",
+      q: "A patient with HFrEF took his last dose of enalapril this morning. The prescriber wants to switch him to Entresto. When can Entresto be started?",
+      o: ["36 hours after the last enalapril dose", "With the next scheduled dose", "12 hours after the last enalapril dose", "The same day, at half the dose"],
+      a: 0,
+      r: "Sacubitril/valsartan must not be given within 36 hours of switching to or from an ACE inhibitor. Both drugs prevent bradykinin breakdown, and overlap increases the risk of angioedema." },
+    { id: "ar4", t: "arni", f: "adr", l: "a",
+      q: "A patient was mistakenly given lisinopril and sacubitril/valsartan together. He arrives with swelling of the lips and tongue. Accumulation of which substance best explains this reaction?",
+      o: ["Bradykinin", "Aldosterone", "Angiotensin II", "Renin", "Vasopressin"],
+      a: 0,
+      r: "ACE and neprilysin both break down bradykinin. Blocking both lets bradykinin accumulate and cause angioedema, which is why the combination is contraindicated." },
+    { id: "ar5", t: "arni", f: "ci", l: "a",
+      q: "A 34-year-old woman with HFrEF on Entresto tells you she is 6 weeks pregnant. What is the best recommendation?",
+      o: ["Stop Entresto and contact the prescriber", "Continue Entresto", "Switch to lisinopril", "Switch to losartan"],
+      a: 0,
+      r: "Sacubitril/valsartan is contraindicated in pregnancy. ACE inhibitors and other ARBs also cause fetal toxicity, so switching to lisinopril or losartan is not an option." },
+    { id: "ar6", t: "arni", f: "adr", l: "a",
+      q: "A patient on Entresto and spironolactone has routine labs. Which abnormality is most likely?",
+      o: ["Hyperkalemia", "Hypokalemia", "Hypercalcemia", "Hypernatremia"],
+      a: 0,
+      r: "Valsartan lowers aldosterone and spironolactone blocks its receptor. Both reduce potassium excretion, so the combination increases the risk of hyperkalemia. Monitor potassium and renal function." },
+    { id: "ar7", t: "arni", f: "ci", l: "a",
+      q: "Four patients with HFrEF are being considered for Entresto. In which patient is it contraindicated?",
+      o: ["A patient with renal artery stenosis", "A patient with type 2 diabetes", "A patient with a K+ of 3.6 mEq/L", "A patient with an LVEF of 30%"],
+      a: 0,
+      r: "The lecture lists pregnancy, renal artery stenosis and use with an ACE inhibitor as contraindications. An LVEF of 30% is an indication, and type 2 diabetes or low-normal potassium does not prevent its use." },
+
+    // ---------- BiDil, vericiguat ----------
+    { id: "va1", t: "vaso", f: "bg", l: "r",
+      q: "BiDil is a combination of:",
+      o: ["Isosorbide dinitrate and hydralazine", "Nitroglycerin and minoxidil", "Sacubitril and valsartan", "Hydralazine and carvedilol"],
+      a: 0,
+      r: "BiDil = isosorbide dinitrate + hydralazine. The nitrate mainly dilates veins (preload), and hydralazine mainly dilates arterioles (afterload)." },
+    { id: "va3", t: "vaso", f: "moa", l: "r",
+      q: "Vericiguat causes vasodilation by:",
+      o: ["Stimulating soluble guanylate cyclase", "Inhibiting PDE3", "Blocking AT1 receptors", "Blocking alpha-1 receptors", "Inhibiting PDE5"],
+      a: 0,
+      r: "Vericiguat stimulates soluble guanylate cyclase directly and makes it more sensitive to endogenous nitric oxide. Both actions increase cGMP and relax vascular smooth muscle." },
+    { id: "va4", t: "vaso", f: "key", l: "a",
+      q: "A patient with HFrEF and renal dysfunction cannot tolerate ACE inhibitors. Which therapy is a suitable vasodilator alternative?",
+      o: ["Isosorbide dinitrate/hydralazine", "Metoprolol tartrate", "Tolvaptan", "Sacubitril/valsartan with enalapril"],
+      a: 0,
+      r: "Hydralazine lowers renal vascular resistance and increases renal blood flow, so it is often used in HF patients with renal dysfunction who cannot take an ACE inhibitor. Combining an ARNI with an ACE inhibitor is contraindicated." },
+    { id: "va5", t: "vaso", f: "adr", l: "a",
+      q: "A patient on BiDil develops joint pain and a butterfly-shaped facial rash. Which patient characteristic increases the risk of this reaction?",
+      o: ["Slow acetylator phenotype", "Rapid acetylator phenotype", "Sulfonamide allergy", "Type 1 diabetes"],
+      a: 0,
+      r: "This is a lupus-like reaction to hydralazine. Slow acetylators metabolize hydralazine slowly, have higher levels, and are more likely to develop it." },
+    { id: "va6", t: "vaso", f: "adr", l: "a",
+      q: "A patient starts BiDil. Which side effects should the pharmacist mention during counseling?",
+      o: ["Headache and flushing", "Dry cough and taste changes", "Thirst and polyuria", "Yellow-green halos", "Hearing loss"],
+      a: 0,
+      r: "Vasodilation from BiDil causes flushing, headache, dizziness and palpitations. Thirst and polyuria fit tolvaptan, visual halos fit digoxin, and hearing loss fits loop diuretics." },
+    { id: "va7", t: "vaso", f: "ddi", l: "a",
+      q: "A man with HFrEF is prescribed Verquvo. Which medication on his profile must be addressed before he starts it?",
+      o: ["Sildenafil", "Furosemide", "Carvedilol", "Spironolactone", "Dapagliflozin"],
+      a: 0,
+      r: "Sildenafil is a PDE5 inhibitor and blocks cGMP breakdown, while vericiguat increases cGMP production. Together they can cause marked hypotension, so the combination should be avoided." },
+    { id: "va8", t: "vaso", f: "ci", l: "a",
+      q: "A 29-year-old woman with HFrEF is being evaluated for vericiguat. Which test result is needed before starting?",
+      o: ["Pregnancy test", "Hearing test", "Acetylator phenotype", "Serum digoxin level"],
+      a: 0,
+      r: "Vericiguat is contraindicated in pregnancy, so pregnancy must be excluded first. It is also contraindicated with other soluble guanylate cyclase stimulators." },
+    { id: "va9", t: "vaso", f: "moa", l: "a",
+      q: "A patient with HF needs a vasodilator that mainly reduces PRELOAD. Which is the best choice?",
+      o: ["Isosorbide dinitrate", "Hydralazine", "Minoxidil", "Amlodipine"],
+      a: 0,
+      r: "Organic nitrates act mostly on veins (preload +++, afterload +). Hydralazine, minoxidil and amlodipine act mostly on arterioles (preload +, afterload +++)." },
+
+    // ---------- SGLT2 ----------
+    { id: "sg1", t: "sglt", f: "bg", l: "r",
+      q: "Which generic–brand pair is correctly matched?",
+      o: ["Empagliflozin – Jardiance", "Dapagliflozin – Invokana", "Canagliflozin – Farxiga", "Tolvaptan – Verquvo"],
+      a: 0,
+      r: "Empagliflozin = Jardiance, dapagliflozin = Farxiga, canagliflozin = Invokana, tolvaptan = Samsca." },
+    { id: "sg2", t: "sglt", f: "moa", l: "r",
+      q: "SGLT2 inhibitors act mainly at which part of the nephron?",
+      o: ["Proximal tubule", "Thick ascending limb", "Distal convoluted tubule", "Collecting duct"],
+      a: 0,
+      r: "SGLT2 in the proximal tubule reabsorbs glucose together with sodium. Blocking it increases urinary glucose excretion. Loops act in the thick ascending limb, thiazides in the distal tubule, and MRAs and vaptans in the collecting duct." },
+    { id: "sg3", t: "sglt", f: "adr", l: "a",
+      q: "A 68-year-old woman with HFrEF started Farxiga 3 weeks ago. She now has dysuria and urinary frequency. Which adverse effect is most likely?",
+      o: ["Urinary tract infection", "Kidney stones", "Ototoxicity", "Drug-induced lupus"],
+      a: 0,
+      r: "SGLT2 inhibitors increase glucose in the urine, which favors bacterial growth and urinary tract infection." },
+    { id: "sg4", t: "sglt", f: "ci", l: "a",
+      q: "Which patient with heart failure should NOT receive empagliflozin?",
+      o: ["A patient with type 1 diabetes", "A patient with type 2 diabetes", "A patient without diabetes", "A patient taking furosemide"],
+      a: 0,
+      r: "The lecture lists type 1 diabetes as a contraindication; SGLT2 inhibitors increase the risk of diabetic ketoacidosis in these patients. They can be used in HF patients with type 2 diabetes or without diabetes." },
+    { id: "sg6", t: "sglt", f: "key", l: "a",
+      q: "A patient with HFrEF and no diabetes asks why he was prescribed Jardiance, a \"diabetes drug.\" Which is the best explanation?",
+      o: ["It has heart benefits beyond lowering glucose", "It treats undiagnosed diabetes", "It directly increases contractility", "It replaces his beta blocker"],
+      a: 0,
+      r: "SGLT2 inhibitors cause diuresis, lower blood pressure, improve myocardial energetics and endothelial function, and reduce left ventricular mass. They are not inotropes and are used with, not instead of, a beta blocker." },
+
+    // ---------- Tolvaptan ----------
+    { id: "ad2", t: "adh", f: "moa", l: "r",
+      q: "Tolvaptan promotes free water excretion by blocking which receptor?",
+      o: ["V2 in the collecting duct", "V1 in blood vessels", "Mineralocorticoid in the collecting duct", "AT1 in blood vessels"],
+      a: 0,
+      r: "Blocking V2 receptors decreases aquaporin translocation to the apical membrane of the collecting duct, so less water is reabsorbed. V1 receptors mediate vasoconstriction." },
+    { id: "ad3", t: "adh", f: "adr", l: "a",
+      q: "A hospitalized patient on tolvaptan complains of severe thirst, dry mouth and passing large amounts of urine. Which electrolyte abnormality is most likely?",
+      o: ["Hypernatremia", "Hyponatremia", "Hyperkalemia", "Hypercalcemia"],
+      a: 0,
+      r: "Tolvaptan removes water without sodium, so serum sodium rises. Its other adverse effects are thirst, nausea, dry mouth, polyuria and hyperglycemia." },
+    { id: "ad4", t: "adh", f: "key", l: "a",
+      q: "A patient with HF, fluid overload and a serum sodium of 122 mEq/L needs a drug that removes water without increasing sodium loss. Which agent fits best?",
+      o: ["Tolvaptan", "Furosemide", "Hydrochlorothiazide", "Spironolactone"],
+      a: 0,
+      r: "Tolvaptan causes aquaresis, not natriuresis, so it raises serum sodium. Loop, thiazide and potassium-sparing diuretics all increase sodium excretion." },
+
+    // ---------- Loop & MRA ----------
+    { id: "di1", t: "diur", f: "key", l: "r",
+      q: "Which diuretic class is the drug of choice for relieving congestion in heart failure?",
+      o: ["Loop diuretics", "Thiazide diuretics", "Osmotic diuretics", "Carbonic anhydrase inhibitors"],
+      a: 0,
+      r: "Loop diuretics reduce salt and water retention, edema and HF symptoms, and lower venous pressure and ventricular preload." },
+    { id: "di2", t: "diur", f: "key", l: "a",
+      q: "A patient with HF has 3+ ankle edema, crackles and orthopnea. How does furosemide relieve these symptoms?",
+      o: ["Reduces preload", "Increases contractility", "Increases afterload", "Slows heart rate"],
+      a: 0,
+      r: "Loop diuretics remove salt and water, which lowers venous pressure and ventricular preload and relieves congestion. They are not inotropes and do not slow the heart." },
+    { id: "di6", t: "diur", f: "moa", l: "a",
+      q: "A patient asks why he needs eplerenone when he already takes a strong diuretic. Which benefit in HF goes beyond its diuretic effect?",
+      o: ["Reduced myocardial fibrosis", "Increased heart rate", "Increased natriuretic peptide breakdown", "Increased intracellular calcium"],
+      a: 0,
+      r: "Aldosterone causes myocardial and vascular fibrosis and baroreceptor dysfunction in addition to its renal effects. Blocking its receptor limits this remodeling." },
+    { id: "di7", t: "diur", f: "adr", l: "a",
+      q: "A man with HFrEF on spironolactone develops gynecomastia. Which change keeps the mortality benefit while reducing this effect?",
+      o: ["Switch to eplerenone", "Switch to amiloride", "Switch to furosemide", "Switch to triamterene"],
+      a: 0,
+      r: "Eplerenone is more selective for the mineralocorticoid receptor and causes much less gynecomastia. Both MRAs reduce mortality in severe HF; amiloride and triamterene are not aldosterone antagonists." },
+
+    // ---------- Beta blockers ----------
+    { id: "bb1", t: "bb", f: "key", l: "r", sata: true,
+      q: "Which beta blockers are recommended by the guidelines for heart failure? Select all that apply.",
+      o: ["Carvedilol", "Bisoprolol", "Metoprolol succinate", "Metoprolol tartrate", "Atenolol"],
+      a: [0, 1, 2],
+      r: "The benefit is not a class effect. Only carvedilol, bisoprolol and extended-release metoprolol succinate are recommended." },
+    { id: "bb2", t: "bb", f: "moa", l: "r",
+      q: "Carvedilol blocks which receptors?",
+      o: ["Alpha-1, beta-1 and beta-2", "Beta-1 only", "Beta-1 and beta-2 only", "Alpha-1 and alpha-2 only"],
+      a: 0,
+      r: "Carvedilol blocks α1, β1 and β2 receptors. Bisoprolol and metoprolol succinate are β1 selective." },
+    { id: "bb3", t: "bb", f: "bg", l: "a",
+      q: "A patient newly diagnosed with HFrEF has a prescription for Lopressor. What is the best recommendation?",
+      o: ["Change to metoprolol succinate", "Fill as written", "Change to propranolol", "Change to atenolol"],
+      a: 0,
+      r: "Lopressor is metoprolol tartrate, which is not recommended by the guidelines in HF. The extended-release succinate salt, carvedilol and bisoprolol are the recommended options." },
+    { id: "bb5", t: "bb", f: "ci", l: "a",
+      q: "A patient with HFrEF and asthma needs a beta blocker. Which option carries the lowest risk of bronchospasm?",
+      o: ["Bisoprolol", "Carvedilol", "Propranolol", "Nadolol"],
+      a: 0,
+      r: "Bisoprolol is β1 selective, so it has less effect on bronchial β2 receptors, and it is recommended in HF. Carvedilol, propranolol and nadolol block β2 receptors. Selectivity is not absolute, so breathing should still be monitored." },
+    { id: "bb6", t: "bb", f: "ci", l: "a",
+      q: "A patient with HFrEF plans to stop metoprolol succinate on his own because he feels well. What is the most important warning?",
+      o: ["Do not stop it abruptly", "Take it only when short of breath", "Stop it only on weekends", "Replace it with ibuprofen"],
+      a: 0,
+      r: "Beta blockers must not be stopped abruptly. Sudden withdrawal can cause rebound tachycardia, angina and worsening HF. Any discontinuation should be a supervised taper." },
+    { id: "bb7", t: "bb", f: "adr", l: "a",
+      q: "A patient with HFrEF and diabetes uses insulin and is starting carvedilol. Which counseling point is most important?",
+      o: ["Signs of low blood sugar may be hidden", "Insulin must be stopped", "Carvedilol causes urinary tract infections", "Carvedilol causes hypernatremia"],
+      a: 0,
+      r: "Beta blockers can mask symptoms of hypoglycemia such as tachycardia and tremor. The patient should check blood glucose more often. Sweating usually still occurs." },
+
+    // ---------- Ivabradine ----------
+    { id: "iv1", t: "iva", f: "moa", l: "r",
+      q: "Ivabradine slows heart rate by inhibiting:",
+      o: ["The If (pacemaker) current", "Beta-1 receptors", "L-type Ca2+ channels", "Na+/K+-ATPase"],
+      a: 0,
+      r: "Ivabradine selectively inhibits the If current in the SA node. It slows heart rate and allows more time for blood flow to the myocardium." },
+    { id: "iv2", t: "iva", f: "key", l: "a",
+      q: "A patient with HFrEF on maximally tolerated carvedilol is in sinus rhythm with a resting heart rate of 84 bpm. Which drug lowers heart rate without reducing contractility?",
+      o: ["Ivabradine", "Verapamil", "Diltiazem", "Metoprolol succinate"],
+      a: 0,
+      r: "Ivabradine lowers heart rate without loss of contractility and is used in HFrEF when the resting rate is above 70 bpm. Verapamil, diltiazem and beta blockers all reduce contractility." },
+    { id: "iv3", t: "iva", f: "key", l: "a",
+      q: "Four patients with HFrEF are reviewed for ivabradine. Based on resting heart rate, which is the best candidate?",
+      o: ["82 bpm", "64 bpm", "56 bpm", "48 bpm"],
+      a: 0,
+      r: "Ivabradine is used in HFrEF patients with a resting heart rate above 70 bpm. Lowering an already slow heart rate risks symptomatic bradycardia." },
+
+    // ---------- Targets & selection ----------
+    { id: "go1", t: "goal", f: "key", l: "r",
+      q: "Which drug increases myocardial contractility?",
+      o: ["Digoxin", "Ivabradine", "Furosemide", "Tolvaptan", "Isosorbide dinitrate"],
+      a: 0,
+      r: "Digoxin, beta agonists and PDE3 inhibitors increase contractility. Diuretics and venodilators reduce preload, and ivabradine only slows the heart rate." },
+    { id: "go2", t: "goal", f: "key", l: "a", sata: true,
+      q: "A patient with stable HFrEF asks which of his medicines protect the heart from long-term remodeling. Which apply? Select all that apply.",
+      o: ["Sacubitril/valsartan", "Carvedilol", "Spironolactone", "Dapagliflozin", "Furosemide"],
+      a: [0, 1, 2, 3],
+      r: "ACEI/ARB/ARNI, beta blockers, MRAs and SGLT2 inhibitors all act on long-term remodeling. Furosemide relieves congestion and symptoms." },
+    { id: "go3", t: "goal", f: "moa", l: "a",
+      q: "A patient with HFrEF has a high systemic vascular resistance, and the team wants to reduce AFTERLOAD. Which drug does this most directly?",
+      o: ["Hydralazine", "Furosemide", "Digoxin", "Ivabradine"],
+      a: 0,
+      r: "Hydralazine is an arterial vasodilator that lowers systemic vascular resistance, so the failing heart ejects more efficiently. Furosemide reduces preload, digoxin increases contractility and ivabradine slows heart rate." },
+    { id: "go4", t: "goal", f: "ddi", l: "a",
+      q: "A patient with HFrEF takes digoxin, lisinopril, carvedilol and furosemide. His K+ is 3.0 mEq/L. Which drug is the most likely cause, and what is the main risk?",
+      o: ["Furosemide; digoxin toxicity", "Lisinopril; angioedema", "Carvedilol; bronchospasm", "Digoxin; hypoglycemia"],
+      a: 0,
+      r: "Loop diuretics cause potassium loss, and hypokalemia increases the risk of digoxin toxicity and arrhythmia. Lisinopril and carvedilol tend to raise potassium." },
+    { id: "go5", t: "goal", f: "ddi", l: "a",
+      q: "A pharmacist reviews four HF medication lists. Which list contains a contraindicated combination?",
+      o: ["Entresto and ramipril", "Entresto and carvedilol", "Furosemide and spironolactone", "Lisinopril and bisoprolol"],
+      a: 0,
+      r: "Entresto contains sacubitril, which must not be combined with an ACE inhibitor such as ramipril because of the risk of angioedema. The other combinations are commonly used in HF." }
+  ]
+});
+</script>
+
+<script>
+{
+const MODS = window.QUIZ_MODULES || [];
+const FOCUS = [
+  {id:"bg",label:"Brand & generic"},{id:"moa",label:"Mechanism of action"},{id:"adr",label:"Side effects"},
+  {id:"ci",label:"Contraindications & warnings"},{id:"ddi",label:"Drug interactions"},{id:"key",label:"Key points"}];
+const STYLES = [
+  {id:"mix",label:"NAPLEX mix",sub:"30% recall, 70% cases"},
+  {id:"r",label:"Recall only",sub:"facts & names"},
+  {id:"a",label:"Cases only",sub:"application"}];
+const BANK = {};
+MODS.forEach(m=>m.questions.forEach(q=>BANK[m.id+":"+q.id]={...q,mod:m.id}));
+const topicLabel = (mid,tid)=>(MODS.find(m=>m.id===mid)?.topics.find(t=>t.id===tid)?.label)||tid;
+const focusLabel = f=>FOCUS.find(x=>x.id===f)?.label||f;
+const esc = s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $ = id=>document.getElementById(id);
+const shuffle = a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const L = "ABCDEFGH";
+
+let S;
+function freshCfg(){
+  const saved = (()=>{try{return JSON.parse(localStorage.getItem("pq-cfg")||"null")}catch(e){return null}})();
+  const base = {mods:MODS.map(m=>m.id),topics:null,focus:FOCUS.map(f=>f.id),style:"mix",n:20};
+  const c = Object.assign(base,saved||{});
+  c.mods = c.mods.filter(id=>MODS.some(m=>m.id===id)); if(!c.mods.length) c.mods=MODS.map(m=>m.id);
+  if(c.topics){const ok=allTopicKeys(MODS.map(m=>m.id));c.topics=c.topics.filter(k=>ok.includes(k));if(!c.topics.length)c.topics=null}
+  return c;
+}
+function allTopicKeys(mods){return MODS.filter(m=>mods.includes(m.id)).flatMap(m=>m.topics.map(t=>m.id+"/"+t.id))}
+function save(){try{localStorage.setItem("pq-cfg",JSON.stringify(S.cfg))}catch(e){}}
+
+/* ---------- pool & quiz creation ---------- */
+function pool(c){
+  const tk = c.topics||allTopicKeys(c.mods);
+  return Object.entries(BANK).filter(([k,q])=>c.mods.includes(q.mod)&&tk.includes(q.mod+"/"+q.t)&&c.focus.includes(q.f));
+}
+function plan(c){
+  const p = pool(c);
+  const R = p.filter(([,q])=>q.l==="r"), A = p.filter(([,q])=>q.l==="a");
+  let max = c.style==="r"?R.length:c.style==="a"?A.length:p.length;
+  const n = Math.min(c.n,max);
+  let nr=0,na=0;
+  if(c.style==="r") nr=n; else if(c.style==="a") na=n;
+  else{ nr=Math.round(n*0.3); na=n-nr; if(na>A.length){nr+=na-A.length;na=A.length} if(nr>R.length){na+=nr-R.length;nr=R.length} }
+  return {n,nr,na,max,R,A};
+}
+function makeQuiz(keys){
+  const items = keys.map(k=>({k,order:shuffle(BANK[k].o.map((_,i)=>i)),pick:[],st:"new"}));
+  S.quiz = {items,i:0,notice:false}; S.view="quiz"; S.filter="all"; render();
+  window.scrollTo({top:0});
+}
+function startFromCfg(){
+  const pl = plan(S.cfg);
+  const keys = shuffle([...shuffle(pl.R).slice(0,pl.nr),...shuffle(pl.A).slice(0,pl.na)].map(([k])=>k));
+  if(keys.length) makeQuiz(keys);
+}
+
+/* ---------- builder ---------- */
+function renderBuild(){
+  const c=S.cfg, tk=c.topics||allTopicKeys(c.mods), p=plan(c);
+  const all=Object.values(BANK).filter(q=>c.mods.includes(q.mod));
+  const mods = MODS.map(m=>`<button class="chip mod" data-mod="${esc(m.id)}" aria-pressed="${c.mods.includes(m.id)}"><b>${esc(m.title)}</b><span>${esc(m.subtitle||"")} · ${m.questions.length} questions</span></button>`).join("");
+  const topics = MODS.filter(m=>c.mods.includes(m.id)).map(m=>{
+    const head = c.mods.length>1?`<div class="note" style="flex-basis:100%;margin-top:4px">${esc(m.title)}</div>`:"";
+    return head+m.topics.map(t=>{const key=m.id+"/"+t.id, n=m.questions.filter(q=>q.t===t.id&&c.focus.includes(q.f)).length;
+      return `<button class="chip" data-topic="${esc(key)}" aria-pressed="${tk.includes(key)}">${esc(t.label)}<small>${n}</small></button>`}).join("");
+  }).join("");
+  const focus = FOCUS.map(f=>{const n=all.filter(q=>q.f===f.id&&tk.includes(q.mod+"/"+q.t)).length;
+    return `<button class="chip" data-focus="${f.id}" aria-pressed="${c.focus.includes(f.id)}">${f.label}<small>${n}</small></button>`}).join("");
+  const styles = STYLES.map(s=>`<button data-style="${s.id}" aria-pressed="${c.style===s.id}">${s.label}<small>${s.sub}</small></button>`).join("");
+  const nTopics = tk.filter(k=>c.mods.includes(k.split("/")[0])).length;
+  const val = Math.max(1,Math.min(c.n,p.max||1));
+  $("vBuild").innerHTML = `
+  <div class="grid">
+   <section>
+    <div class="blk"><h2>Lecture</h2><div class="row" style="display:grid;gap:8px">${mods}</div>
+      <p class="note" style="margin:8px 0 0">New lectures appear here as they are added.</p></div>
+    <div class="blk"><div class="hd"><h2>Topics</h2><div class="row"><button class="btn ghost" id="tAll">Select all</button><button class="btn ghost" id="tNone">Clear</button></div></div>
+      <div class="row">${topics}</div></div>
+    <div class="blk"><div class="hd"><h2>Question focus</h2><div class="row"><button class="btn ghost" id="fAll">Select all</button><button class="btn ghost" id="fNone">Clear</button></div></div>
+      <div class="row">${focus}</div></div>
+   </section>
+   <section class="label">
+    <div class="blk"><h2>Question style</h2><div class="seg">${styles}</div></div>
+    <div class="blk"><h2><label for="nRange">Number of questions</label></h2>
+      <div class="num" id="nOut">${p.n}</div>
+      <input type="range" id="nRange" min="1" max="${Math.max(1,p.max)}" value="${val}" ${p.max?"":"disabled"} aria-describedby="nAvail">
+      <div class="row">${[10,20,40].map(v=>`<button class="chip" data-n="${v}" ${v>p.max?"disabled":""}>${v}</button>`).join("")}<button class="chip" data-n="${p.max}">All ${p.max}</button></div>
+      <p class="note" id="nAvail" style="margin:8px 0 0">${p.max} questions match your choices.</p></div>
+    <div class="blk"><h2>Your quiz</h2>
+      <dl><dt>Questions</dt><dd>${p.n}</dd><dt>Recall</dt><dd>${p.nr}</dd><dt>Patient cases</dt><dd>${p.na}</dd><dt>Topics</dt><dd>${nTopics}</dd></dl>
+      ${p.max?"":`<div class="warn">No questions match. Choose at least one topic and one focus.</div>`}
+      ${c.style==="mix"&&p.n&&Math.abs(p.nr/p.n-0.3)>0.08?`<div class="warn">Not enough ${p.nr/p.n<0.3?"recall":"case"} questions in this selection for an exact 30/70 split.</div>`:""}
+      <button class="btn pri start" id="go" ${p.n?"":"disabled"}>Start quiz</button></div>
+   </section>
+  </div>`;
+}
+function onBuild(e){
+  const b=e.target.closest("button"); if(!b) return; const c=S.cfg;
+  if(b.dataset.mod){const id=b.dataset.mod;c.mods=c.mods.includes(id)?c.mods.filter(x=>x!==id):[...c.mods,id];if(!c.mods.length)c.mods=[id];c.topics=null}
+  else if(b.dataset.topic){const tk=c.topics||allTopicKeys(c.mods),k=b.dataset.topic;c.topics=tk.includes(k)?tk.filter(x=>x!==k):[...tk,k]}
+  else if(b.dataset.focus){const f=b.dataset.focus;c.focus=c.focus.includes(f)?c.focus.filter(x=>x!==f):[...c.focus,f]}
+  else if(b.dataset.style){c.style=b.dataset.style}
+  else if(b.dataset.n){c.n=+b.dataset.n}
+  else if(b.id==="tAll")c.topics=null; else if(b.id==="tNone")c.topics=[];
+  else if(b.id==="fAll")c.focus=FOCUS.map(f=>f.id); else if(b.id==="fNone")c.focus=[];
+  else if(b.id==="go"){save();startFromCfg();return}
+  else return;
+  save(); renderBuild();
+  const again=document.querySelector(`#vBuild [data-${Object.keys(b.dataset)[0]}="${CSS.escape(Object.values(b.dataset)[0]||"")}"]`)||(b.id&&$(b.id)); again&&again.focus();
+}
+$("vBuild").addEventListener("click",onBuild);
+$("vBuild").addEventListener("input",e=>{if(e.target.id==="nRange"){S.cfg.n=+e.target.value;$("nOut").textContent=e.target.value;save();
+  const p=plan(S.cfg),dd=document.querySelectorAll("#vBuild dd");dd[0].textContent=p.n;dd[1].textContent=p.nr;dd[2].textContent=p.na;}});
+
+/* ---------- quiz ---------- */
+const isSata = q=>Array.isArray(q.a);
+const correctSet = q=>[].concat(q.a);
+function grade(it){const q=BANK[it.k],a=correctSet(q).slice().sort().join(),p=it.pick.slice().sort().join();return a===p}
+function optsHTML(it,locked){
+  const q=BANK[it.k],cs=correctSet(q),sata=isSata(q);
+  return `<ul class="opts ${sata?"sat":"one"}" role="${sata?"group":"radiogroup"}" aria-label="Answer choices">`+it.order.map((oi,pos)=>{
+    const picked=it.pick.includes(oi),right=cs.includes(oi);let cls="",mk="";
+    if(locked){ if(right&&picked){cls="ok";mk="Correct · your answer"} else if(right){cls=it.st==="skip"||it.st==="new"?"ok":"ok miss";mk="Correct answer"} else if(picked){cls="bad";mk="Your answer"} }
+    return `<li><button class="opt ${cls}" data-o="${oi}" role="${sata?"checkbox":"radio"}" aria-checked="${picked}" ${locked?"disabled":""}><span class="k">${L[pos]}</span><span class="tx">${esc(q.o[oi])}${mk?`<span class="mk">${mk}</span>`:""}</span></button></li>`}).join("")+"</ul>";
+}
+function qCard(it,n,locked,showFb){
+  const q=BANK[it.k];
+  const fb = showFb?`<div class="fb ${it.st==="right"?"good":"poor"}" id="fb" tabindex="-1"><h3>${it.st==="right"?"Correct":it.st==="wrong"?"Not quite":"Skipped"}</h3><p><b>Rationale.</b> ${esc(q.r)}</p></div>`:"";
+  return `<article class="qcard"><div class="tags"><span class="lv">${q.l==="r"?"Recall":"Patient case"}</span><span class="tp">${esc(topicLabel(q.mod,q.t))}</span><span>${focusLabel(q.f)}</span></div>
+   <div class="qbody">${n?`<div class="note">Question ${n}</div>`:""}<p class="stem">${esc(q.q)}</p>${isSata(q)?`<span class="sata">Select all that apply</span>`:""}${optsHTML(it,locked)}</div>${fb}</article>`;
+}
+function renderQuiz(){
+  const Q=S.quiz,it=Q.items[Q.i],tot=Q.items.length,locked=it.st==="right"||it.st==="wrong";
+  const done=Q.items.filter(x=>x.st==="right"||x.st==="wrong").length, right=Q.items.filter(x=>x.st==="right").length;
+  const left=Q.items.filter(x=>x.st==="new"||x.st==="skip").length;
+  const pal=Q.items.map((x,i)=>`<button class="${x.st}${i===Q.i?" cur":""}" data-go="${i}" aria-label="Question ${i+1}, ${({new:"not answered",skip:"skipped",right:"correct",wrong:"incorrect"})[x.st]}">${i+1}</button>`).join("");
+  const banner = Q.notice&&left?`<div class="banner"><span>You have ${left} skipped or unanswered question${left>1?"s":""}. Answer ${left>1?"them":"it"} now, or finish and see your results.</span><button class="btn" id="finish">Finish now</button></div>`:"";
+  const nextLabel = left?"Next question":"See results";
+  $("vQuiz").innerHTML = `
+   <div class="qtop"><span class="count">Question ${Q.i+1} of ${tot}</span><span>${right} correct of ${done} answered</span><button class="btn" id="end">End quiz</button></div>
+   <nav class="pal" aria-label="Question map">${pal}</nav>${banner}
+   ${qCard(it,0,locked,locked)}
+   <div class="acts">${locked?`<button class="btn pri" id="next">${nextLabel}</button>`:`<button class="btn pri" id="submit" ${it.pick.length?"":"disabled"}>Submit answer</button><button class="btn" id="skip">Skip for now</button>`}
+    <span class="sp"></span><span class="kbd">Keys: A–E to choose, Enter to ${locked?"continue":"submit"}${locked?"":", S to skip"}</span></div>`;
+}
+function nextOpen(from){const it=S.quiz.items,n=it.length;for(let d=1;d<=n;d++){const j=(from+d)%n;if(it[j].st==="new"||it[j].st==="skip")return j}return -1}
+function goNext(){
+  const Q=S.quiz,cur=Q.items[Q.i];
+  if(cur.st==="new")cur.st="skip";
+  // move forward through not-yet-seen questions first, then revisit skipped
+  let j=-1;for(let k=Q.i+1;k<Q.items.length;k++)if(Q.items[k].st==="new"){j=k;break}
+  if(j<0){j=nextOpen(Q.i);if(j>=0)Q.notice=true}
+  if(j<0){finish();return}
+  Q.i=j;render();focusQ();
+}
+function focusQ(){const f=document.querySelector("#vQuiz .opt:not([disabled])")||$("next");f&&f.focus({preventScroll:false})}
+function submit(){const Q=S.quiz,it=Q.items[Q.i];if(!it.pick.length)return;it.st=grade(it)?"right":"wrong";render();const fb=$("fb");fb&&fb.scrollIntoView({block:"nearest"});$("next")?.focus({preventScroll:true})}
+function pick(oi){const it=S.quiz.items[S.quiz.i],q=BANK[it.k];if(it.st==="right"||it.st==="wrong")return;
+  if(isSata(q))it.pick=it.pick.includes(oi)?it.pick.filter(x=>x!==oi):[...it.pick,oi];else it.pick=[oi];
+  renderQuiz();document.querySelector(`#vQuiz .opt[data-o="${oi}"]`)?.focus()}
+$("vQuiz").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.o!=null)pick(+b.dataset.o);
+  else if(b.dataset.go!=null){const Q=S.quiz,cur=Q.items[Q.i];if(cur.st==="new"&&+b.dataset.go!==Q.i)cur.st="skip";Q.i=+b.dataset.go;render();}
+  else if(b.id==="submit")submit(); else if(b.id==="skip")goNext(); else if(b.id==="next")goNext();
+  else if(b.id==="end"||b.id==="finish")finish();});
+document.addEventListener("keydown",e=>{
+  if(S.view!=="quiz"||e.metaKey||e.ctrlKey||e.altKey||/INPUT|TEXTAREA/.test(e.target.tagName))return;
+  const it=S.quiz.items[S.quiz.i],locked=it.st==="right"||it.st==="wrong",k=e.key.toUpperCase();
+  const pos=L.indexOf(k)>=0&&k.length===1?L.indexOf(k):(/^[1-8]$/.test(k)?+k-1:-1);
+  if(!locked&&pos>=0&&pos<it.order.length){e.preventDefault();pick(it.order[pos])}
+  else if(e.key==="Enter"){
+    // Enter on another button keeps its own action; on an answer or the page it submits / continues
+    if(e.target.tagName==="BUTTON"&&e.target.dataset.o==null)return;
+    e.preventDefault();locked?goNext():submit()}
+  else if(k==="S"&&!locked){e.preventDefault();goNext()}
+});
+
+/* ---------- results ---------- */
+function finish(){S.quiz.items.forEach(x=>{if(x.st==="new")x.st="skip"});S.view="done";S.filter=S.quiz.items.some(x=>x.st!=="right")?"miss":"all";render();window.scrollTo({top:0})}
+function barRows(groups){return `<div class="bars">`+groups.map(g=>{const pct=g.tot?Math.round(100*g.right/g.tot):0;
+  return `<div class="bar"><span>${esc(g.label)}</span><span class="tr"><span class="fl" style="width:${pct}%"></span></span><span class="v">${g.right}/${g.tot}</span></div>`}).join("")+`</div>`}
+function group(items,keyFn,labelFn){const m=new Map();items.forEach(x=>{const k=keyFn(x);const g=m.get(k)||{label:labelFn(x),right:0,tot:0};g.tot++;if(x.st==="right")g.right++;m.set(k,g)});return [...m.values()].sort((a,b)=>a.right/a.tot-b.right/b.tot)}
+function renderDone(){
+  const it=S.quiz.items,tot=it.length,r=it.filter(x=>x.st==="right").length,w=it.filter(x=>x.st==="wrong").length,s=it.filter(x=>x.st==="skip").length;
+  const pct=Math.round(100*r/tot), q=x=>BANK[x.k];
+  const byT=group(it,x=>q(x).mod+q(x).t,x=>topicLabel(q(x).mod,q(x).t)), byF=group(it,x=>q(x).f,x=>focusLabel(q(x).f)), byL=group(it,x=>q(x).l,x=>q(x).l==="r"?"Recall":"Patient cases");
+  const f=S.filter, list=it.map((x,i)=>({x,i})).filter(({x})=>f==="all"||(f==="miss"&&x.st==="wrong")||(f==="skip"&&x.st==="skip"));
+  const tabs=[["all",`All ${tot}`],["miss",`Missed ${w}`],["skip",`Skipped ${s}`]].map(([id,l])=>`<button data-f="${id}" aria-pressed="${f===id}">${l}</button>`).join("");
+  $("vDone").innerHTML=`
+  <div class="score"><div class="big">${pct}%</div><div><h2 style="font-size:24px;margin:0">${r} of ${tot} correct</h2>
+    <div class="tri"><span><b>${r}</b> correct</span><span><b>${w}</b> incorrect</span><span><b>${s}</b> skipped</span></div>
+    <div class="row" style="margin-top:14px">${w+s?`<button class="btn pri" id="retry">Retry ${w+s} missed and skipped</button>`:""}<button class="btn" id="again">New quiz, same settings</button><button class="btn" id="build">Change settings</button></div></div></div>
+  <div class="cols"><div><h2>By topic</h2>${barRows(byT)}</div><div><h2>By focus</h2>${barRows(byF)}<h2 style="margin-top:20px">By style</h2>${barRows(byL)}</div></div>
+  <div style="margin-top:28px"><div class="hd"><h2>Review with rationales</h2><div class="tabs" role="group" aria-label="Filter review">${tabs}</div></div>
+   <div class="rev">${list.length?list.map(({x,i})=>qCard(x,i+1,true,true)).join(""):`<p class="note">Nothing here.</p>`}</div></div>`;
+}
+$("vDone").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.f){S.filter=b.dataset.f;render()}
+  else if(b.id==="retry")makeQuiz(shuffle(S.quiz.items.filter(x=>x.st!=="right").map(x=>x.k)));
+  else if(b.id==="again")startFromCfg();
+  else if(b.id==="build"){S.view="build";render();window.scrollTo({top:0})}});
+addEventListener("claude:export",e=>{if(S.view==="done")e.detail.setRows("#vDone .rev",S.quiz.items.map((x,i)=>{const q=BANK[x.k];return{"#":i+1,Question:q.q,"Your answer":x.pick.map(o=>q.o[o]).join("; ")||"Skipped","Correct answer":correctSet(q).map(o=>q.o[o]).join("; "),Result:x.st,Rationale:q.r}}))});
+
+/* ---------- render & state ---------- */
+function render(){
+  $("vBuild").hidden=S.view!=="build";$("vQuiz").hidden=S.view!=="quiz";$("vDone").hidden=S.view!=="done";
+  if(S.view==="build")renderBuild();else if(S.view==="quiz")renderQuiz();else renderDone();
+}
+function boot(d){
+  S={view:"build",cfg:freshCfg(),quiz:null,filter:"all"};
+  if(d&&d.view&&d.cfg){S=Object.assign(S,d);if(S.quiz&&!S.quiz.items.every(x=>BANK[x.k]))S={...S,view:"build",quiz:null}}
+  render();
+}
+const h=window.claude?.hot;
+h?.snapshot?.(()=>JSON.parse(JSON.stringify(S)));
+h?.ready?h.ready(boot):boot(h?.data??{});
+}
+</script>
+</body>
+</html>
